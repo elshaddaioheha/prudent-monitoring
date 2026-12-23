@@ -3,6 +3,7 @@ import { useState } from "react";
 import { createTransaction } from "@/app/prudent/actions";
 import { Section } from "@/components/bits";
 import { Field, MoneyField, Select, useAction } from "@/components/form";
+import { TargetRows } from "@/components/transaction/target-rows";
 import { Button } from "@/components/ui/button";
 
 type Options = [string, string][];
@@ -22,6 +23,7 @@ export function NewTransactionForm({ investees, investors, commodities, today }:
     run(() => createTransaction({
       ...Object.fromEntries(f),
       milestones: pair("title", at("m_title"), at("m_date")),
+      volume_targets: pair("volume", at("v_volume"), at("v_date")),
       investment: {
         investor_id: f.get("investor_id"), capital_deployed: f.get("capital_deployed"), agreement_ref: f.get("agreement_ref"), obligations_end: f.get("obligations_end"),
         schedule: pair("amount", at("s_amount"), at("s_date")),
@@ -53,6 +55,10 @@ export function NewTransactionForm({ investees, investors, commodities, today }:
           <Field label="Volume shortfall limit (%)" name="deviation_threshold_pct" type="number" min={0} max={100} defaultValue={10} required hint="An alert opens above this shortfall." error={err("deviation_threshold_pct")} />
           <Field label="Price fall limit (%)" name="price_threshold_pct" type="number" min={0} max={100} defaultValue={10} required hint="An alert opens if the market falls further below the projected price." error={err("price_threshold_pct")} />
         </div>
+        <h3 className="mt-6 font-medium">Volume targets by date (optional)</h3>
+        <p className="mt-1 mb-3 max-w-prose text-sm text-muted-foreground">Add these if buying happens in stages. Each visit is then compared with the total due by its date. Without them, it is compared with the full expected volume.</p>
+        <TargetRows />
+        {err("volume_targets") && <p className="mt-2 text-sm text-destructive">{err("volume_targets")}</p>}
       </Section>
       <Section title="Investor and financial obligations">
         <div className="grid gap-4 sm:grid-cols-2">

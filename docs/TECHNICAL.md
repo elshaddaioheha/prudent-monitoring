@@ -24,7 +24,7 @@ Draft → verified → published. Drafts and verified reports are visible only t
 
 | Rule | Opens when |
 |---|---|
-| Procurement shortfall | Verified volume is below plan by more than the transaction's limit |
+| Procurement shortfall | Verified volume is below plan by more than the transaction's limit. Plan means the volume target due by the monitoring date, or the full expected volume if no targets were set |
 | Overdue milestone | The due date passed without verified completion |
 | Overdue repayment | Scheduled principal has not been received |
 | Adverse price | A current, real, like-for-like market price is below the projected sale price by more than the limit |
@@ -64,13 +64,14 @@ Claude Code (Claude Opus 5.6) was used to plan the work from the brief, write mo
 
 ## Testing
 
-- 28 local tests run the real migrations in an in-process Postgres and cover access rules, exposure, the report lifecycle, alerts, price parsing and validation.
+- 38 local tests run the real migrations in an in-process Postgres and cover access rules, exposure, the report lifecycle, alerts, price parsing and validation.
 - 9 tests use real logins against Supabase to confirm the same separation through its public API, including evidence files.
-- 1 browser test completes the brief's eight-step workflow across four accounts. It has passed locally and on the live site.
+- 2 browser tests cover the brief's eight-step workflow across four accounts, and staged volume targets with a late milestone. They have passed locally and on the live site.
 - With one price provider blocked, its saved prices stayed available and the other sources still updated.
 
 ## Known limitations
 
+- A volume target that passes without a new visit does not raise an alert; the shortfall is judged at each published visit.
 - A mistaken repayment cannot be reversed in the app.
 - Amendment drafts cannot be discarded, only edited.
 - An evidence file removed from a draft is unlinked but stays in private storage.

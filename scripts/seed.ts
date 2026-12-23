@@ -84,13 +84,14 @@ async function main() {
 
   type Plan = {
     reference: string; title: string; investee: string; investor: string; slug: string; activity: string; volume: number; buy: number; sell: number; capital: number;
-    schedule: [number, number][]; milestones: [string, number][]; repaid: [number, number, string][];
+    schedule: [number, number][]; milestones: [string, number][]; repaid: [number, number, string][]; targets?: [number, number][];
   };
   async function create(p: Plan) {
     const tid = ok(await analyst.rpc("create_transaction", { d: {
       reference: p.reference, title: p.title, investee_id: org[p.investee], commodity_id: commodity[p.slug], activity: p.activity, start_date: day(-60), end_date: day(100),
       expected_volume: p.volume, procurement_price: p.buy, projected_sale_price: p.sell, deviation_threshold_pct: 10, price_threshold_pct: 10,
       investment: { investor_id: org[p.investor], capital_deployed: p.capital, agreement_ref: p.reference.replace("PM", "IA"), obligations_end: day(130), schedule: p.schedule.map(([d, amount]) => ({ due_date: day(d), amount })) },
+      volume_targets: (p.targets ?? []).map(([d, volume]) => ({ due_date: day(d), volume })),
       milestones: p.milestones.map(([title, d]) => ({ title, due_date: day(d) })),
     } })) as string;
     const [investment] = ok(await analyst.from("investments").select("id").eq("transaction_id", tid));
@@ -122,7 +123,7 @@ async function main() {
   const horizon = await create({
     reference: "PM-2026-002", title: "Soybean aggregation, Kaduna", investee: "Horizon Trading", investor: "Investor A", slug: "soybeans", activity: "Aggregate soybeans from farmer groups and sell to processors",
     volume: 80, buy: 600_000, sell: 720_000, capital: 50_000_000, schedule: [[60, 25_000_000], [95, 25_000_000]],
-    milestones: [["Farmer groups contracted", 12], ["Aggregation completed", 40], ["Sale to processor", 80]], repaid: [],
+    milestones: [["Farmer groups contracted", 12], ["Aggregation completed", 40], ["Sale to processor", 80]], repaid: [], targets: [[-2, 30], [20, 55], [40, 80]],
   });
   const meridian = await create({
     reference: "PM-2026-003", title: "Lithium ore purchase, Nasarawa", investee: "Meridian Minerals", investor: "Investor B", slug: "lithium", activity: "Buy, assay and sell lithium ore",

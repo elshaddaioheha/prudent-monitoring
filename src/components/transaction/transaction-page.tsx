@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { addMilestone, addRecommendation, amendReport, assignInvestor, endInvestorAccess, raiseAlert, recordRepayment, resolveAlert, setRecommendationStatus, updateTransaction } from "@/app/prudent/actions";
+import { addMilestone, addRecommendation, amendReport, assignInvestor, endInvestorAccess, raiseAlert, recordRepayment, resolveAlert, setRecommendationStatus, setVolumeTargets, updateTransaction } from "@/app/prudent/actions";
 import { AuditList } from "@/components/audit-list";
 import { Empty, Facts, Figures, PageHeader, Pill, Section, statusTone } from "@/components/bits";
 import { ActionButton, Area, Field, FormDialog, MoneyField, Select } from "@/components/form";
@@ -14,6 +14,7 @@ import { date, dateTime, label, naira, nairaShort, pct, today, tonnes } from "@/
 import type { Role } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { EvidenceList, ReportArticle } from "./report-article";
+import { TargetRows } from "./target-rows";
 
 export type TransactionPageProps = { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string }> };
 const TABS = [["overview", "Overview"], ["reports", "Reports and evidence"], ["repayments", "Repayments"], ["risks", "Risks and advice"], ["market", "Market"], ["history", "History"]] as const;
@@ -93,6 +94,16 @@ async function Overview({ d, role }: { d: TransactionDetail; role: Role }) {
           ))}
         </ol>
       </Section>
+      {(staff || d.targets.length > 0) && (
+        <Section title="Volume targets" action={staff && (
+          <FormDialog trigger="Edit targets" title="Edit volume targets" description="Enter the total due by each date. The risk rules run again when you save." submit="Save targets" action={setVolumeTargets.bind(null, t.id)}>
+            <TargetRows initial={d.targets} />
+          </FormDialog>)}>
+          {d.targets.length ? (
+            <ul className="divide-y text-sm">{d.targets.map((x) => <li key={x.due_date} className="flex justify-between gap-3 py-2 first:pt-0 last:pb-0"><span>By {date(x.due_date)}</span><span className="font-medium">{tonnes(x.volume)}</span></li>)}</ul>
+          ) : <Empty>No staged targets. Each visit is compared with the full expected volume.</Empty>}
+        </Section>
+      )}
       <Section title="Agreed terms">
         <Facts items={[
           ["Commercial activity", t.activity], ["Period", `${date(t.start_date)} to ${date(t.end_date)}`], ["Expected volume", tonnes(t.expected_volume)],

@@ -1,6 +1,6 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
-import type { Alert, AuditEvent, Commodity, Milestone, Organisation, Performance, Position, Quote, Recommendation, Repayment, Report, ScheduleItem, SourceStatus, Transaction, TransactionRow } from "@/lib/types";
+import type { Alert, AuditEvent, Commodity, Milestone, Organisation, Performance, Position, Quote, Recommendation, Repayment, Report, ScheduleItem, SourceStatus, Transaction, TransactionRow, VolumeTarget } from "@/lib/types";
 
 // No role filters here on purpose: row-level security decides what comes back.
 
@@ -27,7 +27,7 @@ export async function getTransaction(id: string) {
   const db = await createClient();
   const own = <T,>(what: string, table: string, order: string, ascending = true) =>
     db.from(table).select("*").eq("transaction_id", id).order(order, { ascending }).then((r) => rows<T>(what, r));
-  const [t, p, positions, milestones, reports, alerts, recommendations, orgs] = await Promise.all([
+  const [t, p, positions, milestones, reports, alerts, recommendations, targets, orgs] = await Promise.all([
     db.from("transactions").select(TRANSACTION).eq("id", id).then((r) => rows<Transaction>("transaction", r)[0]),
     db.from("transaction_performance").select("*").eq("transaction_id", id).then((r) => rows<Performance>("performance", r)[0]),
     own<Position>("investments", "investment_positions", "obligations_end"),
@@ -36,6 +36,7 @@ export async function getTransaction(id: string) {
       .eq("transaction_id", id).order("created_at", { ascending: false }).then((r) => rows<Report>("reports", r)),
     own<Alert>("alerts", "alerts", "created_at", false),
     own<Recommendation>("recommendations", "recommendations", "created_at", false),
+    own<VolumeTarget>("volume targets", "volume_targets", "due_date"),
     listOrganisations(),
   ]);
   if (!t || !p) return null;
@@ -46,7 +47,7 @@ export async function getTransaction(id: string) {
     db.from("profiles").select("id, full_name").eq("role", "prudent").then((r) => rows<{ id: string; full_name: string }>("staff", r)),
   ]);
   return {
-    transaction: { ...t, performance: p } as TransactionRow, positions, milestones, reports, alerts, recommendations, schedule, repayments,
+    transaction: { ...t, performance: p } as TransactionRow, positions, milestones, reports, alerts, recommendations, targets, schedule, repayments,
     orgName: Object.fromEntries(orgs.map((o) => [o.id, o.name])) as Record<string, string>,
     staffName: Object.fromEntries(staff.map((s) => [s.id, s.full_name])) as Record<string, string>,
   };

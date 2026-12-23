@@ -13,6 +13,11 @@ describe("validation", () => {
   it("rejects an end date before the start", () => expect(transactionSchema.safeParse({ ...valid, end_date: "2026-01-01" }).success).toBe(false));
   it("rejects a schedule larger than the capital", () =>
     expect(transactionSchema.safeParse({ ...valid, investment: { ...valid.investment, capital_deployed: "99" } }).success).toBe(false));
+  it("sorts volume targets and rejects totals that do not rise", () => {
+    const a = { due_date: "2027-01-10", volume: "60" }, b = { due_date: "2027-01-01", volume: "30" };
+    expect(transactionSchema.parse({ ...valid, volume_targets: [a, b] }).volume_targets.map((t) => t.volume)).toEqual([30, 60]);
+    expect(transactionSchema.safeParse({ ...valid, volume_targets: [a, { ...b, volume: "60" }] }).success).toBe(false);
+  });
   it("rejects zero and blank repayments", () => {
     for (const amount of ["0", "", "-5"]) expect(repaymentSchema.safeParse({ investment_id: id, amount, paid_on: "2026-12-01", payment_ref: "R1" }).success).toBe(false);
   });

@@ -63,7 +63,11 @@ export async function endInvestorAccess(iid: string) {
   return rpc("end_investor_access", { iid }, "Investor access ended");
 }
 export async function addMilestone(transaction_id: string, form: FormData) {
-  return change(v.milestoneSchema, fields(form), (db, d) => db.from("milestones").insert({ ...d, transaction_id }), "Milestone added");
+  return change(v.milestoneSchema, fields(form), (db, d) => db.rpc("add_milestone", { tid: transaction_id, ...d }), "Milestone added");
+}
+export async function setVolumeTargets(tid: string, form: FormData) {
+  const volumes = form.getAll("v_volume"), targets = form.getAll("v_date").map((due_date, i) => ({ due_date, volume: volumes[i] }));
+  return change(v.volumeTargetsSchema, targets, (db, d) => db.rpc("set_volume_targets", { tid, targets: d }), "Volume targets saved");
 }
 export async function recordRepayment(form: FormData) {
   return change(v.repaymentSchema, fields(form), (db, d) =>

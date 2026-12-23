@@ -2,7 +2,7 @@ import { Empty } from "@/components/bits";
 import { dateTime, label } from "@/lib/format";
 import type { AuditEvent } from "@/lib/types";
 
-const NOUN: Record<string, string> = { organisations: "client profile", transactions: "transaction", investments: "investment", repayments: "repayment", milestones: "milestone", monitoring_reports: "report", evidence: "evidence", alerts: "alert", recommendations: "recommendation" };
+const NOUN: Record<string, string> = { organisations: "client profile", transactions: "transaction", investments: "investment", repayments: "repayment", milestones: "milestone", volume_targets: "volume target", monitoring_reports: "report", evidence: "evidence", alerts: "alert", recommendations: "recommendation" };
 const HIDE = /(_id|_by|_at|^id)$/;
 
 function sentence(e: AuditEvent) {
@@ -10,7 +10,7 @@ function sentence(e: AuditEvent) {
   if (e.action === "update" && c.status) return `${noun} moved to ${label(String(c.status.to)).toLowerCase()}`;
   if (e.action === "update" && c.superseded_by) return "report replaced by its amendment";
   if (e.action === "insert" && e.entity === "alerts" && String(c.rule) !== "manual") return `triggered an automatic alert: ${String(c.title)}`;
-  if (e.action === "insert") return `${noun} ${e.entity === "alerts" ? "raised" : "added"}: ${String(c.title ?? c.name ?? c.file_name ?? c.payment_ref ?? c.agreement_ref ?? "")}`;
+  if (e.action === "insert") return `${noun} ${e.entity === "alerts" ? "raised" : "added"}: ${String(c.title ?? c.name ?? c.file_name ?? c.payment_ref ?? c.agreement_ref ?? (c.volume ? `${String(c.volume)} t by ${String(c.due_date)}` : ""))}`;
   return `${noun} ${e.action === "delete" ? "removed" : "changed"}`;
 }
 

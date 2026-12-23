@@ -107,3 +107,31 @@ test("the required workflow, from new transaction to repayment", async ({ browse
   await other.goto("/prudent");
   await expect(other).toHaveURL(/\/investor$/);
 });
+
+test("staged volume targets and a late milestone", async ({ browser }) => {
+  const staff = await signIn(browser, "reviewer"), investor = await signIn(browser, "investor.a");
+  // The seeded draft counts 30 tonnes, which is exactly what was due by then.
+  await staff.getByRole("link", { name: "First aggregation visit (draft)" }).click();
+  await staff.getByRole("button", { name: "Verify report" }).click();
+  await staff.getByRole("button", { name: "Publish report" }).click();
+  await staff.waitForURL(/tab=reports/);
+  const id = staff.url().match(/transactions\/([0-9a-f-]{36})/)![1];
+  await investor.goto(`/investor/transactions/${id}`);
+  await expect(investor.getByText("On or above plan")).toBeVisible();
+  await expect(investor.getByRole("button", { name: "Edit targets" })).toHaveCount(0);
+
+  await staff.goto(`/prudent/transactions/${id}`);
+  await staff.getByRole("button", { name: "Edit targets" }).click();
+  await staff.locator("[name=v_volume]").first().fill("40");
+  await staff.getByRole("button", { name: "Save targets" }).click();
+  await expect(staff.getByRole("dialog")).toBeHidden();
+  await staff.getByRole("button", { name: "Add milestone" }).click();
+  await staff.getByLabel("Milestone", { exact: true }).fill("Insurance in place");
+  await staff.getByLabel("Due date").fill(day(-3));
+  await staff.getByRole("dialog").getByRole("button", { name: "Add milestone" }).click();
+  await expect(staff.getByRole("dialog")).toBeHidden();
+
+  await investor.goto(`/investor/transactions/${id}?tab=risks`);
+  await expect(investor.getByText("Procurement shortfall of 25%")).toBeVisible();
+  await expect(investor.getByText("1 overdue milestone")).toBeVisible();
+});

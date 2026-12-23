@@ -1,5 +1,6 @@
 import type { PGlite } from "@electric-sql/pglite";
 import { beforeAll, describe, expect, it } from "vitest";
+import { today } from "@/lib/format";
 import { as, createTestDb } from "./harness";
 
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
@@ -154,5 +155,67 @@ describe("market prices", () => {
   it("gives no market margin from a proxy price", async () => {
     await quote("lithium", 17_000_000, "true,false");
     expect((await perf(investorB, tx.MERIDIAN)).market_margin).toBeNull();
+  });
+});
+
+describe("volume targets and new milestones", () => {
+  const targets = (list: [number, number][]) => JSON.stringify(list.map(([d, volume]) => ({ due_date: day(d), volume })));
+  const set = (list: [number, number][]) => as(db, staff, "select set_volume_targets($1,$2::jsonb)", [tx.MERIDIAN, targets(list)]);
+  const alerts = () => as<{ rule: string; detail: string }>(db, investorB, "select rule, detail from alerts where status='open'");
+  async function publish(volume: number) {
+    const { save_report: rid } = await one<{ save_report: string }>(staff, "select save_report(null,$1,$2::jsonb)", [tx.MERIDIAN, report(volume)]);
+    await as(db, staff, "select verify_report($1)", [rid]);
+    await as(db, staff, "select publish_report($1)", [rid]);
+  }
+  it("does not raise a shortfall before the first target is due", async () => {
+    await set([[10, 40], [40, 100]]);
+    await publish(30);
+    expect(await perf(investorB, tx.MERIDIAN)).toMatchObject({ planned_volume: null, shortfall_pct: null });
+    expect(await alerts()).toHaveLength(0);
+  });
+  it("judges a count against the target due by that date", async () => {
+    await set([[-5, 30], [40, 100]]);
+    expect(Number((await perf(investorB, tx.MERIDIAN)).shortfall_pct)).toBe(0);
+    expect(await alerts()).toHaveLength(0);
+    await set([[-5, 40], [40, 100]]);
+    expect(Number((await perf(investorB, tx.MERIDIAN)).shortfall_pct)).toBe(25);
+    expect(await alerts()).toMatchObject([{ rule: "procurement_shortfall", detail: expect.stringContaining("against 40 expected by") }]);
+  });
+  it("falls back to the full volume without targets", async () => {
+    await set([]);
+    expect(Number((await perf(investorB, tx.MERIDIAN)).shortfall_pct)).toBe(70);
+  });
+  it("rejects targets that fall, exceed the plan or sit outside the dates", async () => {
+    await expect(set([[1, 50], [2, 50]])).rejects.toThrow(/higher than the one before/);
+    await expect(set([[1, 101]])).rejects.toThrow(/not exceed/);
+    await expect(set([[90, 50]])).rejects.toThrow(/within the transaction dates/);
+  });
+  it("flags a milestone added with a past due date at once", async () => {
+    await as(db, staff, "select add_milestone($1,'Licence renewed',$2)", [tx.MERIDIAN, day(-2)]);
+    expect((await alerts()).map((a) => a.rule)).toContain("milestone_overdue");
+  });
+  it("lets clients read targets but not change them, or add milestones", async () => {
+    await set([[10, 40]]);
+    expect(await as(db, investorB, "select * from volume_targets")).toHaveLength(1);
+    expect(await as(db, investorA, "select * from volume_targets")).toHaveLength(0);
+    for (const sql of [`select set_volume_targets('${tx.MERIDIAN}','[]')`, `select add_milestone('${tx.MERIDIAN}','Mine now',current_date)`, "delete from volume_targets"])
+      await expect(as(db, investorB, sql), sql).rejects.toThrow();
+  });
+});
+
+describe("dates follow Nigerian time", () => {
+  it("agrees with the app on today's date", async () => {
+    expect((await db.query<{ d: string }>("select private.today()::text d")).rows[0].d).toBe(today());
+  });
+  it("accepts today in Lagos and rejects tomorrow", async () => {
+    const dated = (d: string) => as(db, staff, "select save_report(null,$1,$2::jsonb)", [tx.HORIZON, JSON.stringify({ ...JSON.parse(report(1)), monitoring_date: d })]);
+    const tomorrow = new Date(new Date(today()).getTime() + 86_400_000).toISOString().slice(0, 10);
+    await expect(dated(today())).resolves.toHaveLength(1);
+    await expect(dated(tomorrow)).rejects.toThrow(/future/);
+  });
+  it("leaves no date rule on the server's clock", async () => {
+    const { rows } = await db.query(`select proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+      where n.nspname in ('public','private') and prosrc like '%current_date%' and not coalesce(proconfig::text, '') like '%Lagos%'`);
+    expect(rows).toEqual([]);
   });
 });

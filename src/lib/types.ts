@@ -12,6 +12,7 @@ export type Performance = {
   capital_deployed: number; repaid: number; outstanding: number; repayment_overdue: number;
   open_alerts: number; high_alerts: number; margin_volume: number; projected_margin: number; projected_margin_pct: number;
   market_price: number | null; market_margin: number | null; market_margin_pct: number | null; market_vs_projected_pct: number | null;
+  planned_volume: number | null;
 };
 export type Transaction = {
   id: string; reference: string; title: string; investee_id: string; commodity_id: string; activity: string; status: "active" | "completed";
@@ -25,6 +26,7 @@ export type Position = {
   capital_deployed: number; repaid: number; outstanding: number; overdue: number;
 };
 export type ScheduleItem = { id: string; investment_id: string; due_date: string; amount: number };
+export type VolumeTarget = { transaction_id: string; due_date: string; volume: number };
 export type Repayment = { id: string; investment_id: string; amount: number; paid_on: string; payment_ref: string; created_at: string };
 export type Milestone = { id: string; transaction_id: string; title: string; due_date: string; completed_on: string | null; status: "completed" | "overdue" | "pending" };
 export type Evidence = { id: string; kind: "document" | "photograph" | "inspection_report"; file_name: string; size_bytes: number; uploaded_at: string };

@@ -8,21 +8,24 @@ export function VolumeRail({ p, threshold }: { p: Performance; threshold: number
     return <p className="text-sm text-muted-foreground">{tonnes(p.expected_volume)} expected. No verified volume has been published yet.</p>;
   }
   const breach = (p.shortfall_pct ?? 0) > threshold;
+  const planned = p.planned_volume;
+  const limit = planned === null ? null : ((planned * (1 - threshold / 100)) / p.expected_volume) * 100;
+  const staged = planned === null || planned < p.expected_volume;
   const filled = Math.min(100, (p.verified_volume / p.expected_volume) * 100);
   return (
     <div>
       <div className="flex flex-wrap items-baseline justify-between gap-x-4">
         <p><span className="text-xl font-semibold">{amount(p.verified_volume)}</span> of {tonnes(p.expected_volume)} verified</p>
         <p className={cn("text-sm font-medium", breach ? "text-destructive" : "text-primary")}>
-          {(p.shortfall_pct ?? 0) > 0 ? `${pct(p.shortfall_pct!)} short` : "On or above plan"}
+          {planned === null ? "First target not due yet" : (p.shortfall_pct ?? 0) > 0 ? `${pct(p.shortfall_pct!)} short` : "On or above plan"}
         </p>
       </div>
-      <div className="relative mt-3 h-4 rounded-sm bg-secondary" role="img" aria-label={`${pct(filled)} of expected volume verified; the alert limit is ${pct(100 - threshold)}`}>
+      <div className="relative mt-3 h-4 rounded-sm bg-secondary" role="img" aria-label={`${pct(filled)} of expected volume verified${limit === null ? "" : `; the alert limit is ${pct(limit)}`}`}>
         <div className={cn("h-full rounded-sm", breach ? "bg-destructive" : "bg-primary")} style={{ width: `${filled}%` }} />
-        <div className="absolute -inset-y-1 w-0.5 bg-foreground" style={{ left: `${100 - threshold}%` }} />
+        {limit !== null && <div className="absolute -inset-y-1 w-0.5 bg-foreground" style={{ left: `${limit}%` }} />}
       </div>
       <p className="mt-2 text-sm text-muted-foreground">
-        The mark shows the alert limit: {pct(threshold)} below plan.{p.verified_on && ` Last verified ${date(p.verified_on)}.`}
+        {planned !== null && staged && `${tonnes(planned)} was due by the last visit. `}{planned !== null && `The mark shows the alert limit: ${pct(threshold)} below ${staged ? "that target" : "plan"}.`}{p.verified_on && ` Last verified ${date(p.verified_on)}.`}
       </p>
     </div>
   );

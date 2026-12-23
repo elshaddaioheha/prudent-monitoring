@@ -18,6 +18,11 @@ export const investmentSchema = z.object({
   schedule: z.array(z.object({ due_date: day("a due date"), amount: positive("the amount due") })).max(60),
 }).refine((v) => v.schedule.reduce((s, x) => s + x.amount, 0) <= v.capital_deployed, { path: ["schedule"], message: "Scheduled repayments add up to more than the capital deployed." });
 
+export const volumeTargetsSchema = z.array(z.object({ due_date: day("a target date"), volume: positive("the target volume") })).max(40)
+  .transform((list) => [...list].sort((a, b) => a.due_date.localeCompare(b.due_date)))
+  .refine((list) => list.every((x, i) => !i || (x.volume > list[i - 1].volume && x.due_date > list[i - 1].due_date)),
+    "Volume targets are totals to date, so each must be later and higher than the one before.");
+
 const terms = {
   title: required("a title").min(3), activity: required("the commercial activity", 300), end_date: day("an end date"),
   expected_volume: positive("expected volume"), procurement_price: positive("procurement price"), projected_sale_price: positive("projected sale price"),
@@ -25,7 +30,7 @@ const terms = {
 };
 export const transactionSchema = z.object({
   ...terms, reference: required("a reference", 40), investee_id: id("an investee"), commodity_id: id("a commodity"), start_date: day("a start date"),
-  investment: investmentSchema,
+  investment: investmentSchema, volume_targets: volumeTargetsSchema.default([]),
   milestones: z.array(z.object({ title: required("the milestone"), due_date: day("a due date") })).min(1, "Add at least one milestone.").max(40),
 }).refine((v) => v.end_date >= v.start_date, { path: ["end_date"], message: "The end date is before the start date." });
 export const transactionUpdateSchema = z.object({ ...terms, status: z.enum(["active", "completed"]) });
