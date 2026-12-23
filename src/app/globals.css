@@ -1,26 +1,73 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --radius: 0.375rem;
+  --background: #f5f7f5;
+  --foreground: #15211d;
+  --card: #ffffff;
+  --card-foreground: #15211d;
+  --popover: #ffffff;
+  --popover-foreground: #15211d;
+  --primary: #14533f;
+  --primary-foreground: #ffffff;
+  --secondary: #e6ede9;
+  --secondary-foreground: #15211d;
+  --muted: #edf1ee;
+  --muted-foreground: #54645d;
+  --accent: #e6ede9;
+  --accent-foreground: #15211d;
+  --destructive: #b03217;
+  --warning: #8a5a00;
+  --warning-soft: #fdf3dc;
+  --danger-soft: #fbe9e4;
+  --positive-soft: #e0f0e8;
+  --border: #d5ddd8;
+  --input: #c3cec8;
+  --ring: #2f8567;
+  --rail: #0f2f26;
+  --rail-foreground: #dbe8e2;
+  color-scheme: light;
 }
 
 @theme inline {
+  --font-sans: var(--font-plex);
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 2px);
+  --radius-xl: calc(var(--radius) + 4px);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger-soft: var(--danger-soft);
+  --color-positive-soft: var(--positive-soft);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-rail: var(--rail);
+  --color-rail-foreground: var(--rail-foreground);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+@layer base {
+  * { @apply border-border outline-ring/50; }
+  body { @apply bg-background text-foreground; font-variant-numeric: tabular-nums; }
+  h1, h2, h3 { text-wrap: balance; }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
