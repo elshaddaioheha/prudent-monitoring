@@ -66,14 +66,16 @@ async function main() {
   ]).select("id, name"));
   const org = Object.fromEntries(orgs.map((o) => [o.name, o.id]));
 
-  const { users } = ok(await admin.auth.admin.listUsers({ perPage: 200 }));
+  const listed = await admin.auth.admin.listUsers({ perPage: 200 });
+  if (listed.error) throw new Error(listed.error.message);
   const profiles = [];
   for (const a of DEMO_ACCOUNTS) {
-    const existing = users.find((u) => u.email === a.email);
-    const { user } = ok(existing
+    const existing = listed.data.users.find((u) => u.email === a.email);
+    const saved = existing
       ? await admin.auth.admin.updateUserById(existing.id, { password })
-      : await admin.auth.admin.createUser({ email: a.email, password, email_confirm: true }));
-    profiles.push({ id: user!.id, full_name: a.name.split(",")[0], role: a.role, organisation_id: a.organisation ? org[a.organisation] : null });
+      : await admin.auth.admin.createUser({ email: a.email, password, email_confirm: true });
+    if (saved.error) throw new Error(saved.error.message);
+    profiles.push({ id: saved.data.user.id, full_name: a.name.split(",")[0], role: a.role, organisation_id: a.organisation ? org[a.organisation] : null });
   }
   ok(await admin.from("profiles").insert(profiles).select("id"));
 

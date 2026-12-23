@@ -1,36 +1,47 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Prudent Monitoring
 
-## Getting Started
+A transaction monitoring platform with three portals. Prudent records and verifies trades on behalf of investees; investors and investees each see only the published records they are entitled to.
 
-First, run the development server:
+- Design, trade-offs, data sources and limitations: [docs/TECHNICAL.md](docs/TECHNICAL.md)
+- Stack: Next.js 16, TypeScript, Tailwind 4, shadcn/ui, Supabase (Postgres, Auth, Storage), Vercel
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Run it locally
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+You need Node 24 and an empty Supabase project.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. `npm install`
+2. Copy `.env.example` to `.env.local` and fill in every value.
+3. `npm run db:migrate` creates the tables, access rules and functions.
+4. `npm run db:seed` loads the sample data and demo accounts. **It erases existing app data**, and refuses to run if the project has accounts other than the demo ones.
+5. `npm run dev`, then open http://localhost:3000
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Demo accounts
 
-## Learn More
+All use the password set in `SEED_PASSWORD`.
 
-To learn more about Next.js, take a look at the following resources:
+| Email | Portal | Sees |
+|---|---|---|
+| `analyst@prudent-demo.test` | Prudent | Everything |
+| `reviewer@prudent-demo.test` | Prudent | Everything (use it to verify the analyst's reports) |
+| `investor.a@prudent-demo.test` | Investor | Alpha and Horizon |
+| `investor.b@prudent-demo.test` | Investor | Meridian |
+| `alpha@prudent-demo.test` | Investee | Alpha Commodities |
+| `horizon@prudent-demo.test` | Investee | Horizon Trading |
+| `meridian@prudent-demo.test` | Investee | Meridian Minerals |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Tests
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Command | Covers | Needs |
+|---|---|---|
+| `npm test` | Access rules, exposure, report lifecycle, alerts, price parsing, validation. Runs the real migrations in an in-process Postgres | Nothing |
+| `npm run test:live` | The same separation through Supabase's public API, using real logins | Freshly seeded project |
+| `npm run test:e2e` | The full eight-step workflow in a browser, across three accounts | `npm run build` and a freshly seeded project. Uses Edge; set `E2E_CHANNEL=chrome` for Chrome |
 
-## Deploy on Vercel
+The browser test adds a transaction, so run `npm run db:seed` afterwards.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Where things are
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `supabase/migrations/`: tables, access rules, calculations, workflow and risk rules
+- `src/app/prudent`, `src/app/investor`, `src/app/investee`: the three portals
+- `src/components/transaction/`: the transaction page all three share
+- `src/lib/market/`: price sources. To add one, describe it in `sources.ts`
