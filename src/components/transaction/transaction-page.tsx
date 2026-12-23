@@ -106,8 +106,8 @@ async function Overview({ d, role }: { d: TransactionDetail; role: Role }) {
           <Field label="Principal due date" name="due_date" type="date" required /><Field label="Obligations end" name="obligations_end" type="date" required />
         </FormDialog>)}>
         <ul className="divide-y text-sm">
-          <li className="flex justify-between gap-3 pb-3"><div><p className="font-medium">{t.investee.name}</p><p className="text-muted-foreground">Owner of the underlying records</p></div><Pill>Owner</Pill></li>
-          <li className="flex justify-between gap-3 py-3"><div><p className="font-medium">Prudent Monitoring</p><p className="text-muted-foreground">Collects, verifies and publishes independently</p></div><Pill>Record keeper</Pill></li>
+          <li className="flex items-start justify-between gap-3 pb-3"><div><p className="font-medium">{t.investee.name}</p><p className="text-muted-foreground">Owner of the underlying records</p></div><Pill>Owner</Pill></li>
+          <li className="flex items-start justify-between gap-3 py-3"><div><p className="font-medium">Prudent Monitoring</p><p className="text-muted-foreground">Collects, verifies and publishes independently</p></div><Pill>Record keeper</Pill></li>
           {d.positions.map((x) => (
             <li key={x.id} className="flex flex-wrap items-start justify-between gap-3 py-3">
               <div><p className="font-medium">{d.orgName[x.investor_id]}</p><p className="text-muted-foreground">Access under {x.agreement_ref}, with obligations until {date(x.obligations_end)}</p></div>

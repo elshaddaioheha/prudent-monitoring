@@ -65,6 +65,8 @@
 @layer base {
   * { @apply border-border outline-ring/50; }
   body { @apply bg-background text-foreground; font-variant-numeric: tabular-nums; }
+  /* Lets wide tables scroll inside their card instead of stretching the page. */
+  .grid > * { min-width: 0; }
   h1, h2, h3 { text-wrap: balance; }
 }
 

@@ -9,6 +9,7 @@ function sentence(e: AuditEvent) {
   const noun = NOUN[e.entity] ?? e.entity, c = e.changes as Record<string, { to?: unknown } & string>;
   if (e.action === "update" && c.status) return `${noun} moved to ${label(String(c.status.to)).toLowerCase()}`;
   if (e.action === "update" && c.superseded_by) return "report replaced by its amendment";
+  if (e.action === "insert" && e.entity === "alerts" && String(c.rule) !== "manual") return `triggered an automatic alert: ${String(c.title)}`;
   if (e.action === "insert") return `${noun} ${e.entity === "alerts" ? "raised" : "added"}: ${String(c.title ?? c.name ?? c.file_name ?? c.payment_ref ?? c.agreement_ref ?? "")}`;
   return `${noun} ${e.action === "delete" ? "removed" : "changed"}`;
 }
