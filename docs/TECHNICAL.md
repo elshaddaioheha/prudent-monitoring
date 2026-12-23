@@ -62,6 +62,13 @@ Claude Code (Claude Opus 5.6) was used to plan the work from the brief, write mo
 - **Alerts appear in the app only.** Email or SMS would need a sending service.
 - **Margins are gross.** They exclude logistics, processing and finance costs, and the page says so.
 
+## Testing
+
+- 28 local tests run the real migrations in an in-process Postgres and cover access rules, exposure, the report lifecycle, alerts, price parsing and validation.
+- 9 tests use real logins against Supabase to confirm the same separation through its public API, including evidence files.
+- 1 browser test completes the brief's eight-step workflow across four accounts. It has passed locally and on the live site.
+- With one price provider blocked, its saved prices stayed available and the other sources still updated.
+
 ## Known limitations
 
 - A mistaken repayment cannot be reversed in the app.

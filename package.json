@@ -9,11 +9,11 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:live": "node --env-file=.env.local node_modules/vitest/vitest.mjs run --config vitest.live.config.ts",
+    "test:live": "node --network-family-autoselection-attempt-timeout=3000 --env-file=.env.local node_modules/vitest/vitest.mjs run --config vitest.live.config.ts",
     "test:e2e": "node --env-file=.env.local node_modules/@playwright/test/cli.js test",
     "vercel:env": "node --env-file=.env.local scripts/vercel-env.mjs",
     "db:migrate": "tsx --env-file=.env.local scripts/migrate.ts",
-    "db:seed": "tsx --env-file=.env.local scripts/seed.ts"
+    "db:seed": "tsx --network-family-autoselection-attempt-timeout=3000 --env-file=.env.local scripts/seed.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
