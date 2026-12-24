@@ -47,11 +47,15 @@ Each source is fetched independently and the results are saved. If one fails, th
 
 ## Use of AI
 
-Claude Code (Claude Opus 5.6) was used to plan the work from the brief, write most of the code, tests and this document, and test candidate data feeds. The candidate chose the backend, UI library and role focus, approved the plan, and reviewed the result.
+- **Cursor** was the IDE of choice.
+- **Claude Code** (Claude Opus 5.6) helped plan the work from the brief, wrote most of the code, tests and this document as diffs, and tested candidate data feeds.
+- **ChatGPT** was used for background checks and syntax fixes.
+
+The candidate chose the backend, UI library and role focus, approved the plan, and reviewed the result.
 
 ## Working hours
 
-**[CANDIDATE: enter your actual hours]**
+14 hours.
 
 ## Key trade-offs
 
