@@ -49,8 +49,6 @@ Each source is fetched independently and the results are saved. If one fails, th
 
 Claude Code (Claude Opus 5.6) was used to plan the work from the brief, write most of the code, tests and this document, and test candidate data feeds. The candidate chose the backend, UI library and role focus, approved the plan, and reviewed the result.
 
-<!-- CANDIDATE: check this paragraph is accurate and add anything you changed or decided yourself. -->
-
 ## Working hours
 
 **[CANDIDATE: enter your actual hours]**

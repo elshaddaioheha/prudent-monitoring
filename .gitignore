@@ -43,3 +43,5 @@ next-env.d.ts
 
 /test-results
 /playwright-report
+
+/docs/VIDEO_SCRIPT.md
