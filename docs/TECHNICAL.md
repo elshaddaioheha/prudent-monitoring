@@ -48,10 +48,10 @@ Each source is fetched independently and the results are saved. If one fails, th
 ## Use of AI
 
 - **Cursor** was the IDE of choice.
-- **Claude Code** (Claude Opus 5.6) helped plan the work from the brief, wrote most of the code, tests and this document as diffs, and tested candidate data feeds.
+- **Claude Code** (Claude Opus 5.6) wrote most of the code, tests and this document as diffs, helped plan the work from the brief, and tested candidate data feeds.
 - **ChatGPT** was used for background checks and syntax fixes.
 
-The candidate chose the backend, UI library and role focus, approved the plan, and reviewed the result.
+The candidate directed the work: choosing the backend, UI library and role focus, approving the plan and design, asking for staged volume targets and immediate checks on late milestones, setting up the hosted services, and reviewing the result.
 
 ## Working hours
 
