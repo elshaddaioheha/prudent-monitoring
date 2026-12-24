@@ -69,8 +69,12 @@ Claude Code (Claude Opus 5.6) was used to plan the work from the brief, write mo
 - 2 browser tests cover the brief's eight-step workflow across four accounts, and staged volume targets with a late milestone. They have passed locally and on the live site.
 - With one price provider blocked, its saved prices stayed available and the other sources still updated.
 
-## Known limitations
+## Known limitations and incomplete features
 
+- One person can verify and publish their own report. The report shows when this happens.
+- Alerts appear in the app only; there is no email or SMS.
+- Sesame prices are simulated, and lithium uses a refined-product proxy.
+- Accounts are created by script; there is no invitation or password reset.
 - A volume target that passes without a new visit does not raise an alert; the shortfall is judged at each published visit.
 - A mistaken repayment cannot be reversed in the app.
 - Amendment drafts cannot be discarded, only edited.
